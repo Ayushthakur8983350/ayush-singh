@@ -13,7 +13,7 @@ import {
   RefreshCw,
   Zap
 } from 'lucide-react';
-import { QuizQuestion } from '../types';
+import { QuizQuestion } from './types';
 
 const MOCK_QUESTIONS: QuizQuestion[] = [
   {
@@ -227,7 +227,7 @@ const WeeklyDrill: React.FC<WeeklyDrillProps> = ({ onBack }) => {
           </h3>
 
           <div className="grid gap-4">
-            {currentQ.options.map((option, idx) => {
+            {currentQ.options.map((option: string, idx: number) => {
               const isCorrect = isAnswered && idx === currentQ.correctAnswer;
               const isWrong = isAnswered && selectedOption === idx && idx !== currentQ.correctAnswer;
               

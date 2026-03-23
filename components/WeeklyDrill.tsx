@@ -205,7 +205,7 @@ const WeeklyDrill: React.FC<WeeklyDrillProps> = ({ onBack }) => {
           </div>
           
           <div className="grid gap-4">
-            {currentQ.options.map((option, idx) => (
+            {currentQ.options.map((option: string, idx: number) => (
               <button 
                 key={idx} 
                 onClick={() => handleOptionSelect(idx)} 

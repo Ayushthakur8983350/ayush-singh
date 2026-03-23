@@ -1,0 +1,49 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user-specific settings and progress.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique identifier for the user." },
+        "displayName": { "type": "string", "description": "The user's full name." },
+        "email": { "type": "string", "description": "The user's official email." },
+        "rank": { "type": "string", "description": "The user's current rank in the app." },
+        "intent": { "type": "string", "description": "The user's primary goal (e.g., preparation, awareness)." },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "articlesRead": { "type": "integer" },
+            "drillsCompleted": { "type": "integer" },
+            "streak": { "type": "integer" }
+          }
+        }
+      },
+      "required": ["uid", "email"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "A bookmarked news item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "summary": { "type": "string" },
+        "date": { "type": "string" },
+        "uid": { "type": "string" }
+      },
+      "required": ["id", "uid"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile documents."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": "Bookmark",
+      "description": "User's bookmarked articles."
+    }
+  }
+}

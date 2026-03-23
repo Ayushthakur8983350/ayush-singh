@@ -102,10 +102,13 @@ const App: React.FC = () => {
     if (isFetchingRef.current || !session) return;
     isFetchingRef.current = true;
     setLoading(true);
+    setError(null);
     try {
       let accumulatedItems: NewsItem[] = [];
       const { items } = await fetchCurrentAffairs(selectedCategory, 0);
+      console.log(`Fetched ${items.length} items for ${selectedCategory}`);
       accumulatedItems = items.filter(item => !viewedIds.has(item.id));
+      console.log(`${accumulatedItems.length} items remaining after filtering viewed IDs`);
       
       setNews(accumulatedItems);
       newsCache.current[selectedCategory] = accumulatedItems;
@@ -114,8 +117,9 @@ const App: React.FC = () => {
 
       // PARALLEL STOCKPILING: Fetch even more in the background
       triggerBackgroundStockpile(accumulatedItems.length);
-    } catch (err) {
-      setError("Strategic Sync Failure.");
+    } catch (err: any) {
+      console.error("News Load Error:", err);
+      setError(err.message || "Strategic Sync Failure.");
     } finally {
       setLoading(false);
       isFetchingRef.current = false;
@@ -196,7 +200,7 @@ const App: React.FC = () => {
   };
 
   const clearSeenHistory = () => {
-    if (session && window.confirm("This will clear your 'Seen' archive. Proceed?")) {
+    if (session) {
       setViewedIds(new Set());
       localStorage.removeItem(`aspirant_viewed_${session.user.uid}`);
       newsCache.current = {}; // Clear cache to force reload
@@ -227,7 +231,18 @@ const App: React.FC = () => {
       case 'feed':
         return (
           <div className="snap-container bg-slate-950" onScroll={handleScroll} ref={containerRef}>
-            {news.length === 0 && !loading ? (
+            {error ? (
+              <div className="h-screen flex flex-col items-center justify-center p-12 text-center">
+                <div className="w-20 h-20 bg-red-500/10 border border-red-500/20 rounded-[2rem] flex items-center justify-center mb-8">
+                  <ShieldAlert size={40} className="text-red-500" />
+                </div>
+                <h3 className="text-white text-3xl font-black uppercase tracking-tighter italic">Sync Failure</h3>
+                <p className="text-slate-500 max-w-sm mt-3 text-sm italic">{error}</p>
+                <button onClick={loadInitialNews} className="mt-10 px-8 py-3 bg-white text-black font-black uppercase tracking-widest text-[10px] rounded-full flex items-center gap-2">
+                  <RefreshCw size={14} /> Retry Connection
+                </button>
+              </div>
+            ) : news.length === 0 && !loading ? (
               <div className="h-screen flex flex-col items-center justify-center p-12 text-center">
                 <div className="w-20 h-20 bg-white/5 border border-white/10 rounded-[2rem] flex items-center justify-center mb-8">
                   <Activity size={40} className="text-slate-700" />

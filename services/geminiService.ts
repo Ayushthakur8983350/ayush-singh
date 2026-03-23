@@ -3,7 +3,7 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { NewsItem, HistoryEvent, QuizQuestion } from "../types";
 
 // The API key is obtained exclusively from the environment variable as per security protocols.
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
 const getFormattedToday = () => new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long' });
 
@@ -18,6 +18,9 @@ const generateId = (str: string) => {
 };
 
 export const fetchCurrentAffairs = async (categoryFilter: string = "All", offset: number = 0): Promise<{ items: NewsItem[]; rawText: string }> => {
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("API Key Missing: Please set GEMINI_API_KEY in your environment.");
+  }
   const todayDate = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
   
   // Reduced batch size to 30 for faster initial load time (TTFB)
@@ -123,7 +126,8 @@ export const fetchHistoryToday = async (): Promise<HistoryPackage> => {
         }
       },
     });
-    return JSON.parse(response.text.trim());
+    const text = response.text || "";
+    return JSON.parse(text.trim());
   } catch (error) { 
     return { 
       events: [], 
@@ -160,7 +164,8 @@ export const fetchDailyDrill = async (): Promise<QuizQuestion[]> => {
         }
       }
     });
-    return JSON.parse(response.text.trim()).map((q: any, i: number) => ({ id: `q-${Date.now()}-${i}`, ...q }));
+    const text = response.text || "";
+    return JSON.parse(text.trim()).map((q: any, i: number) => ({ id: `q-${Date.now()}-${i}`, ...q }));
   } catch (error) { return []; }
 };
 

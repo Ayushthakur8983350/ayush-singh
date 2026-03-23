@@ -7,21 +7,15 @@ import {
   updateProfile,
   signOut, 
   onAuthStateChanged,
-  User
+  User,
+  GoogleAuthProvider,
+  signInWithPopup
 } from "firebase/auth";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyAyBKG3XXmgNvk6KzpsXWYtA3Gebls2iCs",
-  authDomain: "aspiranthq-3e00d.firebaseapp.com",
-  projectId: "aspiranthq-3e00d",
-  storageBucket: "aspiranthq-3e00d.firebasestorage.app",
-  messagingSenderId: "210080019034",
-  appId: "1:210080019034:web:cd55a4443bec970ef0de63",
-  measurementId: "G-Y4R8RH5YRD"
-};
+import firebaseConfig from "../firebase-applet-config.json";
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+const googleProvider = new GoogleAuthProvider();
 
 export interface UserSession {
   user: {
@@ -92,6 +86,24 @@ export const authService = {
 
   async logout(): Promise<void> {
     await signOut(auth);
+  },
+
+  async loginWithGoogle(): Promise<UserSession> {
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const user = result.user;
+      return {
+        user: {
+          email: user.email,
+          name: user.displayName || "Officer Aspirant",
+          rank: "Officer Cadet",
+          uid: user.uid
+        }
+      };
+    } catch (error: any) {
+      console.error("Google Auth error:", error.code);
+      throw new Error("Strategic Auth Failure: Google Login Interrupted.");
+    }
   },
 
   onAuthUpdate(callback: (session: UserSession | null) => void) {
